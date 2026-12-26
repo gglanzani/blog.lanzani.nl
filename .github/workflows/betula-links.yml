@@ -27,13 +27,16 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-go@v6
         with:
-          enable-cache: false
+          go-version-file: scripts/betula-links/go.mod
+          cache-dependency-path: scripts/betula-links/go.sum
 
       - name: Create draft
         id: draft
-        run: uv run --script scripts/betula_links.py
+        run: |
+          go build -C scripts/betula-links -o "$RUNNER_TEMP/betula-links" .
+          "$RUNNER_TEMP/betula-links"
 
       - name: Commit draft
         if: steps.draft.outputs.post
