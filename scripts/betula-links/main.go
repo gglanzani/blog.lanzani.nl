@@ -278,7 +278,7 @@ func parseEntry(entry *goquery.Selection, page *url.URL) (bookmark, error) {
 func render(bookmarks []bookmark, now time.Time) string {
 	items := make([]string, len(bookmarks))
 	for i, b := range bookmarks {
-		items[i] = fmt.Sprintf("- [%s](<%s>)", titleEscaper.Replace(b.Title), urlEscaper.Replace(b.URL))
+		items[i] = fmt.Sprintf("### [%s](<%s>)", titleEscaper.Replace(b.Title), urlEscaper.Replace(b.URL))
 		if b.Description != "" {
 			items[i] += "\n\n" + indent(b.Description)
 		}
