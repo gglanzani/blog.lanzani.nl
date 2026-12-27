@@ -68,7 +68,7 @@ You can download the macro [here].
 [Slack]: https://randsinrepose.com/welcome-to-rands-leadership-slack/
 [Things]: https://culturedcode.com/things/
 [Mailmate]: https://freron.com
-[Keyboard Maestro]: (https://www.keyboardmaestro.com/main/)
+[Keyboard Maestro]: https://www.keyboardmaestro.com/main/
 [JXA]: https://github.com/JXA-Cookbook/JXA-Cookbook
 [URL scheme]: https://culturedcode.com/things/support/articles/2803573/
 [here]: /remind-me-in-7.kmmacros
