@@ -1,0 +1,61 @@
+name: Draft link post from Betula
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: betula-links
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      BETULA_URL: ${{ vars.BETULA_URL || 'https://betula.tail3c2d2c.ts.net/' }}
+      BETULA_TAG: ${{ vars.BETULA_TAG }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - name: Check configuration
+        run: |
+          : "${BETULA_TAG:?Set the BETULA_TAG repository variable}"
+          : "${TELEGRAM_BOT_TOKEN:?Set the TELEGRAM_BOT_TOKEN secret}"
+          : "${TELEGRAM_CHAT_ID:?Set the TELEGRAM_CHAT_ID secret}"
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: scripts/betula-links/go.mod
+          cache-dependency-path: scripts/betula-links/go.sum
+
+      - name: Create draft
+        id: draft
+        run: |
+          go build -C scripts/betula-links -o "$RUNNER_TEMP/betula-links" .
+          "$RUNNER_TEMP/betula-links"
+
+      - name: Commit draft
+        if: steps.draft.outputs.post
+        env:
+          POST: ${{ steps.draft.outputs.post }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$POST" data/betula.json
+          git commit -m "Draft link post from Betula"
+          git push
+
+      - name: Notify on Telegram
+        if: steps.draft.outputs.post
+        env:
+          POST: ${{ steps.draft.outputs.post }}
+          COUNT: ${{ steps.draft.outputs.count }}
+        run: |
+          curl -sS --fail-with-body --retry 3 \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=New draft with ${COUNT} links: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/edit/${GITHUB_REF_NAME}/${POST}"
